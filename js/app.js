@@ -177,6 +177,7 @@ function initMembersSlider(membersData) {
     total: membersData.length,
     intervalId: null
   };
+  let isSliderVisible = false;
 
   totalNode.textContent = String(state.total);
 
@@ -205,20 +206,29 @@ function initMembersSlider(membersData) {
     return card;
   };
 
-  const setTransform = (animate) => {
+  const getSlideWidth = () => {
+    const byViewport = viewport.clientWidth / Math.max(1, state.perView);
+    if (Number.isFinite(byViewport) && byViewport > 0) {
+      return byViewport;
+    }
+
     const firstCard = track.firstElementChild;
-    if (!firstCard) {
+    return firstCard ? firstCard.offsetWidth : 0;
+  };
+
+  const setTransform = (animate) => {
+    const cardWidth = getSlideWidth();
+    if (!cardWidth) {
       return;
     }
 
-    const cardWidth = firstCard.getBoundingClientRect().width;
     track.style.transition = animate ? "transform 0.7s ease" : "none";
     track.style.transform = `translate3d(${-state.position * cardWidth}px, 0, 0)`;
   };
 
   const updateCounter = () => {
     const firstVisibleIndex = mod(state.position - state.perView, state.total);
-    const current = mod(firstVisibleIndex + state.perView - 1, state.total) + 1;
+    const current = firstVisibleIndex + 1;
     currentNode.textContent = String(current);
   };
 
@@ -236,11 +246,20 @@ function initMembersSlider(membersData) {
     }, 4000);
   };
 
+  const syncAutoplay = () => {
+    if (isSliderVisible && !document.hidden) {
+      startAutoplay();
+      return;
+    }
+
+    stopAutoplay();
+  };
+
   const move = (step) => {
     state.position += step;
     setTransform(true);
     updateCounter();
-    startAutoplay();
+    syncAutoplay();
   };
 
   const rebuild = () => {
@@ -261,7 +280,7 @@ function initMembersSlider(membersData) {
     state.position = state.perView;
     setTransform(false);
     updateCounter();
-    startAutoplay();
+    syncAutoplay();
   };
 
   prevBtn.addEventListener("click", () => {
@@ -273,7 +292,7 @@ function initMembersSlider(membersData) {
   });
 
   viewport.addEventListener("mouseenter", stopAutoplay);
-  viewport.addEventListener("mouseleave", startAutoplay);
+  viewport.addEventListener("mouseleave", syncAutoplay);
 
   track.addEventListener("transitionend", () => {
     if (state.position >= state.total + state.perView) {
@@ -290,11 +309,7 @@ function initMembersSlider(membersData) {
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      stopAutoplay();
-    } else {
-      startAutoplay();
-    }
+    syncAutoplay();
   });
 
   window.addEventListener(
@@ -310,6 +325,21 @@ function initMembersSlider(membersData) {
       updateCounter();
     }, 120)
   );
+
+  if ("IntersectionObserver" in window) {
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        isSliderVisible = entries[0].isIntersecting;
+        syncAutoplay();
+      },
+      {
+        threshold: 0.25
+      }
+    );
+    visibilityObserver.observe(slider);
+  } else {
+    isSliderVisible = true;
+  }
 
   rebuild();
 }
