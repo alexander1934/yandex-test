@@ -363,6 +363,11 @@ a {
   position: relative;
 }
 
+.steps__viewport {
+  min-width: 0;
+  width: 100%;
+}
+
 .steps__slider::after {
   content: "";
   position: absolute;
@@ -377,6 +382,7 @@ a {
   display: grid;
   gap: 20px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
 }
 
 .step {
@@ -387,6 +393,7 @@ a {
   color: var(--color-gray);
   font-weight: 500;
   background: url("../img/step-back.webp") left top / auto repeat;
+  min-width: 0;
 }
 
 .step .num {
@@ -796,12 +803,16 @@ a {
 
   .steps__subtitle {
     position: static;
-    width: 100%;
     margin-top: 12px;
   }
 
   .steps__slider {
     padding-top: 96px;
+  }
+
+  .steps__viewport {
+    overflow: hidden;
+    contain: paint;
   }
 
   .steps__slider::after {

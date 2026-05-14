@@ -80,12 +80,13 @@ function initStepsSlider() {
     return;
   }
 
+  const viewport = slider.querySelector(".steps__viewport");
   const track = slider.querySelector("[data-steps-track]");
   const prevBtn = slider.querySelector("[data-steps-prev]");
   const nextBtn = slider.querySelector("[data-steps-next]");
   const dots = slider.querySelectorAll(".steps__dots i");
 
-  if (!track || !prevBtn || !nextBtn || dots.length === 0) {
+  if (!viewport || !track || !prevBtn || !nextBtn || dots.length === 0) {
     return;
   }
 
@@ -106,7 +107,7 @@ function initStepsSlider() {
       return;
     }
 
-    const pageWidth = slider.clientWidth;
+    const pageWidth = viewport.clientWidth;
     const gap = 24;
     const offset = -((currentPage - 1) * (pageWidth + gap));
 
